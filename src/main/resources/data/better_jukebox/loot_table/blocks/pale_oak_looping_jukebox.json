@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "better_jukebox:pale_oak_looping_jukebox"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "better_jukebox:blocks/pale_oak_looping_jukebox"
+}

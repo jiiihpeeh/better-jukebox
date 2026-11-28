@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.2
+
+- Added loot tables, so mined jukeboxes drop their block item again.
+- Buttons attached to a racked jukebox now skip to the next disc.
+- Buttons attached to a looping jukebox now restart the current disc.
+- Fixed redstone dust feedback: the jukebox's own redstone output no longer pauses itself through adjacent dust.
+- Levers, redstone blocks, repeaters, and other direct redstone inputs still stop playback and resume when removed.
+
 ## 0.10.1
 
 - Looping jukeboxes and rack playlists now advance at the declared song length instead of waiting for vanilla's 20-tick end padding.

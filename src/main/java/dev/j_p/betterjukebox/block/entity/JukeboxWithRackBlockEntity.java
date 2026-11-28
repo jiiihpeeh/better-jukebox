@@ -36,6 +36,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     private final JukeboxSongPlayer songPlayer;
     private int activeSlot = -1;
     private boolean redstonePaused;
+    private boolean lastButtonPressed;
     private boolean removed;
 
     public JukeboxWithRackBlockEntity(BlockPos pos, BlockState state) {
@@ -154,7 +155,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             return;
         }
 
-        if (this.level.hasNeighborSignal(this.getBlockPos())) {
+        if (JukeboxUtil.isPausedByRedstone(this.level, this.getBlockPos())) {
             if (this.songPlayer.isPlaying()) {
                 this.songPlayer.stop(this.level, this.getBlockState());
             }
@@ -193,7 +194,13 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             return;
         }
 
-        if (level.hasNeighborSignal(this.getBlockPos())) {
+        boolean buttonPressed = JukeboxUtil.hasPressedButton(level, this.getBlockPos());
+        if (buttonPressed && !this.lastButtonPressed) {
+            this.skipToNext();
+        }
+        this.lastButtonPressed = buttonPressed;
+
+        if (JukeboxUtil.isPausedByRedstone(level, this.getBlockPos())) {
             if (this.songPlayer.isPlaying()) {
                 this.songPlayer.stop(level, state);
             }

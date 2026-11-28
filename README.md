@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3c8527?style=flat-square)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-dbb69c?style=flat-square)](https://fabricmc.net/)
-[![Version](https://img.shields.io/badge/Version-0.10.1-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-0.10.2-blue?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE)
 
 Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that stores up to 54 discs and loops your playlist.
@@ -17,7 +17,9 @@ Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that st
 - Active rack slot is highlighted in the GUI (gold while playing, gray while paused).
 - Only playable music discs can be placed inside.
 - Visible wooden rack on the block model that fills as discs are stored.
-- Lever/redstone support: a signal stops looping and racked jukeboxes; removing the signal resumes playback.
+- Lever/constant redstone support: a direct signal stops looping and racked jukeboxes; removing the signal resumes playback.
+- Buttons: pressing a button attached to a rack skips to the next disc; on a looping jukebox it restarts the current disc.
+- Redstone dust does not feed the jukebox's own signal back into it.
 - Vanilla-style comparator output and redstone signal while playing.
 - Hopper automation with disc-only filtering.
 - All stored discs drop when the block is broken.
@@ -72,7 +74,9 @@ C J C
 - **Right-click with a music disc** — insert it into the first empty slot.
 - **Right-click with an empty hand** — open the rack.
 - **Sneak + right-click with an empty hand** — skip to the next disc.
-- **Lever or redstone signal** — stops playback; removing the signal resumes it.
+- **Lever or constant redstone signal** — stops playback; removing the signal resumes it.
+- **Button attached to a rack** — skips to the next disc.
+- **Button attached to a looping jukebox** — restarts the current disc.
 - The playlist wraps back to the first non-empty slot after the last disc.
 - Hoppers can insert into empty slots and extract from non-active slots.
 - The active slot is highlighted while the rack GUI is open.
@@ -82,7 +86,7 @@ C J C
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API 0.166.2+26.3** (or a compatible 26.3 build).
 3. Use **Java 25**.
-4. Drop `better-jukebox-0.10.1.jar` into your `mods` folder.
+4. Drop `better-jukebox-0.10.2.jar` into your `mods` folder.
 
 ## Compatibility
 
@@ -123,4 +127,4 @@ You may share and adapt the project for non-commercial purposes with attribution
 
 ## Status
 
-Version **0.10.1** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
+Version **0.10.2** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.

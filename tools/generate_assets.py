@@ -388,6 +388,29 @@ def generate_tags() -> None:
     write_json(DATA / "minecraft/tags/block/mineable/axe.json", {"values": all_blocks})
 
 
+def generate_loot_tables() -> None:
+    loot_dir = DATA / MOD_ID / "loot_table/blocks"
+    for wood, _, _, _, _ in WOODS:
+        for family, _ in FAMILIES:
+            ident = block_id(wood, family)
+            write_json(loot_dir / f"{ident}.json", {
+                "type": "minecraft:block",
+                "pools": [
+                    {
+                        "condition": {"type": "minecraft:survives_explosion"},
+                        "entries": [
+                            {
+                                "type": "minecraft:item",
+                                "name": f"{MOD_ID}:{ident}",
+                            }
+                        ],
+                        "rolls": 1,
+                    }
+                ],
+                "random_sequence": f"{MOD_ID}:blocks/{ident}",
+            })
+
+
 def generate_lang() -> None:
     lang = {
         "container.better_jukebox.jukebox_with_rack": "Jukebox with a Rack",
@@ -410,6 +433,7 @@ def main() -> None:
     generate_models()
     generate_recipes()
     generate_tags()
+    generate_loot_tables()
     generate_lang()
     print("Generated Better Jukeboxes assets.")
 

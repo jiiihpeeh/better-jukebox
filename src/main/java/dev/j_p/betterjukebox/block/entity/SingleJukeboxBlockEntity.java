@@ -26,6 +26,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
     private final JukeboxSongPlayer songPlayer;
     private final boolean looping;
     private boolean redstonePaused;
+    private boolean lastButtonPressed;
     private boolean removed;
 
     public SingleJukeboxBlockEntity(BlockPos pos, BlockState state) {
@@ -55,7 +56,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
         this.updateHasRecord(!this.item.isEmpty());
 
         if (this.level != null) {
-            if (this.looping && this.level.hasNeighborSignal(this.getBlockPos())) {
+            if (this.looping && JukeboxUtil.isPausedByRedstone(this.level, this.getBlockPos())) {
                 if (this.songPlayer.isPlaying()) {
                     this.songPlayer.stop(this.level, this.getBlockState());
                 }
@@ -97,12 +98,23 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             return;
         }
 
-        if (this.looping && level.hasNeighborSignal(this.getBlockPos())) {
-            if (this.songPlayer.isPlaying()) {
-                this.songPlayer.stop(level, state);
+        if (this.looping) {
+            boolean buttonPressed = JukeboxUtil.hasPressedButton(level, this.getBlockPos());
+            if (buttonPressed && !this.lastButtonPressed) {
+                JukeboxUtil.song(this.item).ifPresent(holder -> {
+                    this.redstonePaused = false;
+                    this.songPlayer.play(level, holder);
+                });
             }
-            this.redstonePaused = true;
-            return;
+            this.lastButtonPressed = buttonPressed;
+
+            if (JukeboxUtil.isPausedByRedstone(level, this.getBlockPos())) {
+                if (this.songPlayer.isPlaying()) {
+                    this.songPlayer.stop(level, state);
+                }
+                this.redstonePaused = true;
+                return;
+            }
         }
 
         if (this.redstonePaused) {
