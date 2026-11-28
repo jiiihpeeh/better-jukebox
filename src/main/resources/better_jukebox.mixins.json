@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.j_p.betterjukebox.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AllayMixin",
+		"ParrotMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

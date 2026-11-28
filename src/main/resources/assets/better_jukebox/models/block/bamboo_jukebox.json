@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_top",
+  "textures": {
+    "side": "better_jukebox:block/bamboo_jukebox_side",
+    "top": "better_jukebox:block/bamboo_jukebox_top"
+  }
+}

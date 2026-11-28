@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_record=false": {
+      "model": "better_jukebox:block/mangrove_jukebox"
+    },
+    "has_record=true": {
+      "model": "better_jukebox:block/mangrove_jukebox_playing"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "better_jukebox",
+	"version": "${version}",
+	"name": "Better Jukeboxes",
+	"description": "Wood variant jukeboxes with looping playback and a 54-disc Jukebox with a Rack that loops your playlist.",
+	"authors": [
+		"j_p"
+	],
+	"contact": {
+		"homepage": "https://github.com/jiiihpeeh/better-jukebox",
+		"sources": "https://github.com/jiiihpeeh/better-jukebox",
+		"issues": "https://github.com/jiiihpeeh/better-jukebox/issues"
+	},
+	"license": "CC-BY-NC-SA-4.0",
+	"icon": "assets/better_jukebox/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.j_p.betterjukebox.BetterJukebox"
+		],
+		"client": [
+			"dev.j_p.betterjukebox.client.BetterJukeboxClient"
+		]
+	},
+	"mixins": [
+		"better_jukebox.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

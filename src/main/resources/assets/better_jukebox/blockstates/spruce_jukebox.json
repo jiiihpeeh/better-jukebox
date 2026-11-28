@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_record=false": {
+      "model": "better_jukebox:block/spruce_jukebox"
+    },
+    "has_record=true": {
+      "model": "better_jukebox:block/spruce_jukebox_playing"
+    }
+  }
+}

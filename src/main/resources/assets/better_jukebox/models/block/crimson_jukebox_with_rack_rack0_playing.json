@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_top",
+  "textures": {
+    "side": "better_jukebox:block/crimson_jukebox_with_rack_side_rack0",
+    "top": "better_jukebox:block/crimson_jukebox_with_rack_top_playing"
+  }
+}

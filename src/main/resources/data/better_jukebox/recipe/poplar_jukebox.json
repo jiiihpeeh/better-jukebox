@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:jukebox",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks",
+    "minecraft:poplar_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "better_jukebox:poplar_jukebox"
+  }
+}

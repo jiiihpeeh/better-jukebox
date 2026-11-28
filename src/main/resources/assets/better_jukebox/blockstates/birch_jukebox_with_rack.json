@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "has_record=false,rack=0": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack0"
+    },
+    "has_record=true,rack=0": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack0_playing"
+    },
+    "has_record=false,rack=1": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack1"
+    },
+    "has_record=true,rack=1": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack1_playing"
+    },
+    "has_record=false,rack=2": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack2"
+    },
+    "has_record=true,rack=2": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack2_playing"
+    },
+    "has_record=false,rack=3": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack3"
+    },
+    "has_record=true,rack=3": {
+      "model": "better_jukebox:block/birch_jukebox_with_rack_rack3_playing"
+    }
+  }
+}

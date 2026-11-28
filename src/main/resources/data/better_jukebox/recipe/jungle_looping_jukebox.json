@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "J": "better_jukebox:jungle_jukebox"
+  },
+  "pattern": [
+    "RRR",
+    "RJR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "better_jukebox:jungle_looping_jukebox"
+  }
+}

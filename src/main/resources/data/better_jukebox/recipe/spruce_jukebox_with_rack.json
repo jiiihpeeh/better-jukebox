@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:hopper",
+    "C": "minecraft:chest",
+    "D": "minecraft:dropper",
+    "J": "better_jukebox:spruce_looping_jukebox"
+  },
+  "pattern": [
+    "HDH",
+    "CJC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "better_jukebox:spruce_jukebox_with_rack"
+  }
+}
