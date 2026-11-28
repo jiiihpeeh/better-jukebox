@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3c8527?style=flat-square)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-dbb69c?style=flat-square)](https://fabricmc.net/)
-[![Version](https://img.shields.io/badge/Version-0.10.2-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-0.10.3-blue?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE)
 
 Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that stores up to 54 discs and loops your playlist.
@@ -22,7 +22,7 @@ Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that st
 - Redstone dust does not feed the jukebox's own signal back into it.
 - Vanilla-style comparator output and redstone signal while playing.
 - Hopper automation with disc-only filtering.
-- All stored discs drop when the block is broken.
+- The block item and all stored discs drop together from the same break event, using the same contents-drop behavior as chests.
 - Works with parrots and allays.
 
 ## Wood types
@@ -86,7 +86,7 @@ C J C
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API 0.166.2+26.3** (or a compatible 26.3 build).
 3. Use **Java 25**.
-4. Drop `better-jukebox-0.10.2.jar` into your `mods` folder.
+4. Drop `better-jukebox-0.10.3.jar` into your `mods` folder.
 
 ## Compatibility
 
@@ -127,4 +127,4 @@ You may share and adapt the project for non-commercial purposes with attribution
 
 ## Status
 
-Version **0.10.2** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
+Version **0.10.3** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.

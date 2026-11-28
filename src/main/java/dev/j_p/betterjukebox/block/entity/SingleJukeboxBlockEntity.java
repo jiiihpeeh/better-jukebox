@@ -186,10 +186,10 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null && !this.level.isClientSide()) {
+            this.removed = true;
             this.songPlayer.stop(this.level, state);
-            JukeboxUtil.popOut(this.level, pos, this.item);
+            super.preRemoveSideEffects(pos, state);
             this.item = ItemStack.EMPTY;
-            this.updateHasRecord(false);
         }
     }
 

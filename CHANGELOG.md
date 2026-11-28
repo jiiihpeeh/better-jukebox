@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3
+
+- Jukebox contents now drop together with the block item from the same break event, using vanilla chest behavior.
+- Removed the separate upward disc eject when breaking a jukebox.
+- Verified that eager redstone dust no longer pauses the jukebox, levers/redstone blocks still pause and resume, and buttons still skip/restart.
+
 ## 0.10.2
 
 - Added loot tables, so mined jukeboxes drop their block item again.

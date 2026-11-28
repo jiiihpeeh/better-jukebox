@@ -300,9 +300,13 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null && !this.level.isClientSide()) {
-            this.stopPlayback();
-            net.minecraft.world.Containers.dropContents(this.level, pos, this);
-            this.clearContent();
+            this.removed = true;
+            this.songPlayer.stop(this.level, state);
+            super.preRemoveSideEffects(pos, state);
+            for (int i = 0; i < SLOT_COUNT; i++) {
+                this.items.set(i, ItemStack.EMPTY);
+            }
+            this.activeSlot = -1;
         }
     }
 
