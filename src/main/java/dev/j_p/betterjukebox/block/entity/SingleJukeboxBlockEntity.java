@@ -26,6 +26,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
     private final JukeboxSongPlayer songPlayer;
     private final boolean looping;
     private boolean redstonePaused;
+    private boolean removed;
 
     public SingleJukeboxBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SINGLE_JUKEBOX, pos, state);
@@ -38,8 +39,10 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
     }
 
     public void onSongChanged() {
-        if (this.level != null) {
-            this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
+        if (this.level != null && !this.removed) {
+            if (!this.level.isClientSide()) {
+                this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
+            }
             this.setChanged();
         }
     }
@@ -161,6 +164,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
 
     @Override
     public void setRemoved() {
+        this.removed = true;
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
         }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10
+
+- Fixed a shutdown hang when a looping or racked jukebox was playing while the world was unloaded or the game/server was closing.
+- Block entities no longer trigger neighbor updates during removal.
+- Version bump for the fixed release.
+
 ## 0.9
 
 Initial release.

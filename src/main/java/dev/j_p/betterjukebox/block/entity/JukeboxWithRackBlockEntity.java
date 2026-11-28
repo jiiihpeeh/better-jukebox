@@ -36,6 +36,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     private final JukeboxSongPlayer songPlayer;
     private int activeSlot = -1;
     private boolean redstonePaused;
+    private boolean removed;
 
     public JukeboxWithRackBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.JUKEBOX_WITH_RACK, pos, state);
@@ -47,8 +48,10 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     }
 
     public void onSongChanged() {
-        if (this.level != null) {
-            this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
+        if (this.level != null && !this.removed) {
+            if (!this.level.isClientSide()) {
+                this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
+            }
             this.setChanged();
         }
     }
@@ -280,6 +283,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
 
     @Override
     public void setRemoved() {
+        this.removed = true;
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
         }
