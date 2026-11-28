@@ -2,6 +2,7 @@ package dev.j_p.betterjukebox.block.entity;
 
 import dev.j_p.betterjukebox.block.JukeboxWithRackBlock;
 import dev.j_p.betterjukebox.registry.ModBlockEntities;
+import dev.j_p.betterjukebox.util.JukeboxAudience;
 import dev.j_p.betterjukebox.util.JukeboxUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +35,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final JukeboxSongPlayer songPlayer;
+    private final JukeboxAudience audience = new JukeboxAudience();
     private int activeSlot = -1;
     private boolean redstonePaused;
     private boolean lastButtonPressed;
@@ -159,6 +161,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             if (this.songPlayer.isPlaying()) {
                 this.songPlayer.stop(this.level, this.getBlockState());
             }
+            this.audience.clear();
             this.activeSlot = slot;
             this.redstonePaused = true;
             this.updateBlockState();
@@ -168,6 +171,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         JukeboxUtil.song(this.items.get(slot)).ifPresentOrElse(holder -> {
             this.activeSlot = slot;
             this.songPlayer.play(this.level, holder);
+            this.audience.mark(this.level, this.getBlockPos());
             this.updateBlockState();
         }, this::stopPlayback);
     }
@@ -176,6 +180,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         boolean wasActive = this.activeSlot >= 0 || this.songPlayer.isPlaying();
         this.activeSlot = -1;
         this.redstonePaused = false;
+        this.audience.clear();
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
         }
@@ -204,6 +209,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             if (this.songPlayer.isPlaying()) {
                 this.songPlayer.stop(level, state);
             }
+            this.audience.clear();
             this.redstonePaused = true;
             return;
         }
@@ -226,6 +232,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
                 return;
             }
 
+            this.audience.sync(level, this.getBlockPos(), this.songPlayer);
             JukeboxSong song = this.songPlayer.getSong();
             long ticks = this.songPlayer.getTicksSinceSongStarted();
             if (JukeboxUtil.atSongEnd(song, ticks)) {
@@ -291,6 +298,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     @Override
     public void setRemoved() {
         this.removed = true;
+        this.audience.clear();
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
         }
@@ -301,6 +309,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null && !this.level.isClientSide()) {
             this.removed = true;
+            this.audience.clear();
             this.songPlayer.stop(this.level, state);
             super.preRemoveSideEffects(pos, state);
             for (int i = 0; i < SLOT_COUNT; i++) {

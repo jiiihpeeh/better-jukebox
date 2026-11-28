@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.4
+
+- Added per-player audio re-sync when a player enters hearing range or the jukebox chunk reloads.
+- Re-sync sends the song start only to the player who entered, so existing listeners are not restarted.
+- Verified the loop is continuous on a flat test world with the player standing next to the rack.
+
 ## 0.10.3
 
 - Jukebox contents now drop together with the block item from the same break event, using vanilla chest behavior.
