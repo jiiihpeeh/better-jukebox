@@ -221,7 +221,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
 
             JukeboxSong song = this.songPlayer.getSong();
             long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (song != null && song.hasFinished(ticks + 1)) {
+            if (JukeboxUtil.atSongEnd(song, ticks)) {
                 this.advanceAfterFinish();
             } else {
                 this.songPlayer.tick(level, state);

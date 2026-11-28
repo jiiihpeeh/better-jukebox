@@ -123,8 +123,8 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
         if (this.songPlayer.isPlaying()) {
             JukeboxSong song = this.songPlayer.getSong();
             long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (song != null && this.looping && song.hasFinished(ticks + 1)) {
-                // Restart just before the player would stop, avoiding the stop/start click.
+            if (this.looping && JukeboxUtil.atSongEnd(song, ticks)) {
+                // Restart at the declared song length instead of waiting for vanilla's 20-tick end padding.
                 JukeboxUtil.song(this.item).ifPresent(holder -> this.songPlayer.play(level, holder));
             } else {
                 this.songPlayer.tick(level, state);

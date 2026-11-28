@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1
+
+- Looping jukeboxes and rack playlists now advance at the declared song length instead of waiting for vanilla's 20-tick end padding.
+- Removed the roughly one-second gap between loops and playlist tracks.
+
 ## 0.10
 
 - Fixed a shutdown hang when a looping or racked jukebox was playing while the world was unloaded or the game/server was closing.

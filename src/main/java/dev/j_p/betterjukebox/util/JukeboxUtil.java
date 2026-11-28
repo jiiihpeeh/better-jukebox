@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -21,6 +22,14 @@ public final class JukeboxUtil {
 
     public static Optional<Holder<JukeboxSong>> song(ItemStack stack) {
         return JukeboxSong.fromStack(stack);
+    }
+
+    /**
+     * True once the song has played its declared length. Vanilla adds 20 ticks of
+     * end padding before stopping; looping jukeboxes should not wait for that.
+     */
+    public static boolean atSongEnd(@Nullable JukeboxSong song, long ticksSinceStart) {
+        return song != null && ticksSinceStart >= song.lengthInTicks();
     }
 
     public static int comparatorOutput(ItemStack stack) {
