@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.11
+
+- Ear-tuned cutoff for `wait`: 229.73s.
+- `ward` remains at 247.81s until it is tuned.
+
 ## 0.10.10
 
 - Ear-tuned cutoffs: `tears` 168.0s, `pigstep` 139.44s, `far` 167.33s.
