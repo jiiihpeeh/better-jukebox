@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.9
+
+- Measured defaults now use a -45 dB cutoff, trimming long near-silent fades (for example `far` 4.3s and `pigstep` 2.8s earlier than before).
+- `tears` uses a 170.0s cutoff for its long fade.
+- Built-in measurements now act as a ceiling, so an existing timing file picks up shorter defaults while shorter custom values are still kept.
+
 ## 0.10.8
 
 - Added `/betterjukebox lengths` (permission level 2) to print each disc's effective and declared timing on the server.

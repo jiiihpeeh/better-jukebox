@@ -101,9 +101,14 @@ public final class DiscLengthDatabase {
                     // A saved value that differs from the declared length is a real edit
                     // (or a previous measurement). Values equal to the declared length are
                     // old generated defaults, so upgrade them to the built-in measurements.
-                    float seconds = edited != null && Math.abs(edited - declared) > 0.01F
-                            ? edited
-                            : builtIn;
+                    // Built-in measurements are also a ceiling, so a config generated with
+                    // an older, longer measurement can pick up a shorter one.
+                    float seconds;
+                    if (edited != null && Math.abs(edited - declared) > 0.01F) {
+                        seconds = measured.containsKey(songId) ? Math.min(edited, builtIn) : edited;
+                    } else {
+                        seconds = builtIn;
+                    }
                     if (seconds <= 0.0F) {
                         seconds = declared;
                     }

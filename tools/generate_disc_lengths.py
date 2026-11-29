@@ -7,8 +7,8 @@ than the music because the OGG carries trailing silence, which sounds like a
 pause before the next disc.
 
 This tool resolves every song's ``sound_event`` to its OGG file, measures the
-last audible sample with ``ffmpeg``'s silencedetect filter, and writes the
-result back to the timing file. It reads the vanilla asset index, mod jars,
+last audible sample with ``ffmpeg``'s silencedetect filter (below -45 dB for
+0.3 s by default), and writes the result back to the timing file. It reads the vanilla asset index, mod jars,
 resource packs and downloaded server packs on the local machine; nothing is
 uploaded.
 
@@ -307,7 +307,7 @@ def main() -> int:
     parser.add_argument("--assets", help="launcher assets folder (default: auto-detect)")
     parser.add_argument("--index", help="asset index JSON (default: newest in <assets>/indexes)")
     parser.add_argument("--no-trim", action="store_true", help="use the full OGG duration instead of trimming trailing silence")
-    parser.add_argument("--silence-db", default="-60dB", help="silence threshold for trailing-silence detection (default: -60dB)")
+    parser.add_argument("--silence-db", default="-45dB", help="silence threshold for trailing-silence detection (default: -45dB)")
     parser.add_argument("--silence-seconds", type=float, default=0.3, help="minimum trailing silence to trim (default: 0.3)")
     parser.add_argument("--bundled", help="also write a flat song -> seconds map for bundling in the mod")
     parser.add_argument("--exclude", action="append", default=[], help="song id to leave out of --bundled (repeatable)")
