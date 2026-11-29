@@ -1,5 +1,7 @@
 package dev.j_p.betterjukebox.util;
 
+import dev.j_p.betterjukebox.block.JukeboxWithRackBlock;
+import dev.j_p.betterjukebox.block.SingleJukeboxBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -9,10 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -29,11 +31,13 @@ public final class JukeboxUtil {
     }
 
     /**
-     * True once the song has played its declared length. Vanilla adds 20 ticks of
-     * end padding before stopping; looping jukeboxes should not wait for that.
+     * True once the song has played its effective length. The effective length comes from
+     * the generated disc timing file, so a track whose real audio is shorter than its
+     * declared length can be shortened without editing the datapack.
      */
-    public static boolean atSongEnd(@Nullable JukeboxSong song, long ticksSinceStart) {
-        return song != null && ticksSinceStart >= song.lengthInTicks();
+    public static boolean atSongEnd(ItemStack stack, long ticksSinceStart) {
+        int length = DiscLengthDatabase.lengthTicks(stack);
+        return length > 0 && ticksSinceStart >= length;
     }
 
     public static boolean hasPressedButton(Level level, BlockPos pos) {
@@ -54,7 +58,11 @@ public final class JukeboxUtil {
         for (Direction direction : Direction.values()) {
             BlockPos neighborPos = pos.relative(direction);
             BlockState state = level.getBlockState(neighborPos);
-            if (state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof RedstoneWireBlock) {
+            if (state.getBlock() instanceof ButtonBlock
+                    || state.getBlock() instanceof RedstoneWireBlock
+                    || state.getBlock() instanceof JukeboxBlock
+                    || state.getBlock() instanceof SingleJukeboxBlock
+                    || state.getBlock() instanceof JukeboxWithRackBlock) {
                 continue;
             }
             if (level.getSignal(neighborPos, direction) > 0) {

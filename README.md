@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3c8527?style=flat-square)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-dbb69c?style=flat-square)](https://fabricmc.net/)
-[![Version](https://img.shields.io/badge/Version-0.10.4-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-0.10.5-blue?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE)
 
 Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that stores up to 54 discs and loops your playlist.
@@ -15,16 +15,38 @@ Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that st
 - **Looping Jukebox** — repeats its current music disc forever.
 - **Jukebox with a Rack** — a 54-slot disc rack that plays discs in slot order and loops the playlist.
 - Active rack slot is highlighted in the GUI (gold while playing, gray while paused).
+- Song progress bar with elapsed/total time in the rack GUI.
+- Playlists advance on the disc timings in `config/better_jukebox/disc_lengths.json`, so a track whose audio is shorter than its declared length can be shortened without editing a datapack.
 - Only playable music discs can be placed inside.
 - Visible wooden rack on the block model that fills as discs are stored.
 - Lever/constant redstone support: a direct signal stops looping and racked jukeboxes; removing the signal resumes playback.
 - Buttons: pressing a button attached to a rack skips to the next disc; on a looping jukebox it restarts the current disc.
 - Redstone dust does not feed the jukebox's own signal back into it.
+- Adjacent jukeboxes do not pause each other through their comparator signal.
 - Audio re-syncs to players who enter range or load the chunk, without restarting it for everyone else.
 - Vanilla-style comparator output and redstone signal while playing.
 - Hopper automation with disc-only filtering.
 - The block item and all stored discs drop together from the same break event, using the same contents-drop behavior as chests.
 - Works with parrots and allays.
+
+## Disc timings
+
+On world/server start the mod writes `config/better_jukebox/disc_lengths.json` with every registered jukebox song:
+
+```json
+"minecraft:cat": {
+  "length_seconds": 185.0,
+  "length_ticks": 3700,
+  "comparator_output": 2,
+  "sound_event": "minecraft:music_disc.cat",
+  "description": "C418 - cat",
+  "items": ["minecraft:music_disc_cat"]
+}
+```
+
+- Rack and looping jukeboxes switch on `length_seconds`; the GUI progress bar uses the same value.
+- Edit the file while the world is closed. New songs are added on the next boot, and removed songs are dropped.
+- Values longer than the song's own declared length are clamped, because vanilla stops the song there.
 
 ## Wood types
 
@@ -87,7 +109,7 @@ C J C
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API 0.166.2+26.3** (or a compatible 26.3 build).
 3. Use **Java 25**.
-4. Drop `better-jukebox-0.10.4.jar` into your `mods` folder.
+4. Drop `better-jukebox-0.10.5.jar` into your `mods` folder.
 
 ## Compatibility
 
@@ -128,4 +150,4 @@ You may share and adapt the project for non-commercial purposes with attribution
 
 ## Status
 
-Version **0.10.4** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
+Version **0.10.5** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.

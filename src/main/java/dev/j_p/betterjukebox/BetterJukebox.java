@@ -5,6 +5,7 @@ import dev.j_p.betterjukebox.registry.ModBlocks;
 import dev.j_p.betterjukebox.registry.ModCreativeTab;
 import dev.j_p.betterjukebox.registry.ModItems;
 import dev.j_p.betterjukebox.registry.ModMenus;
+import dev.j_p.betterjukebox.util.DiscLengthDatabase;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -25,6 +26,7 @@ public final class BetterJukebox implements ModInitializer {
         ModItems.register();
         ModMenus.register();
         ModCreativeTab.register();
+        DiscLengthDatabase.register();
         LOGGER.info("Better Jukeboxes loaded with {} jukebox variants.", ModBlocks.ALL.size());
     }
 }

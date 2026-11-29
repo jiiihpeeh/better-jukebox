@@ -1,7 +1,9 @@
 package dev.j_p.betterjukebox.block.entity;
 
+import dev.j_p.betterjukebox.BetterJukebox;
 import dev.j_p.betterjukebox.block.JukeboxWithRackBlock;
 import dev.j_p.betterjukebox.registry.ModBlockEntities;
+import dev.j_p.betterjukebox.util.DiscLengthDatabase;
 import dev.j_p.betterjukebox.util.JukeboxAudience;
 import dev.j_p.betterjukebox.util.JukeboxUtil;
 import net.minecraft.core.BlockPos;
@@ -65,6 +67,33 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
 
     public int getComparatorOutput() {
         return this.activeSlot >= 0 ? JukeboxUtil.comparatorOutput(this.items.get(this.activeSlot)) : 0;
+    }
+
+    /**
+     * Progress through the current song in permille, based on the effective timing.
+     */
+    public int getSongProgressPermille() {
+        int length = DiscLengthDatabase.lengthTicks(this.activeDisc());
+        if (length <= 0) {
+            return 0;
+        }
+
+        long ticks = this.songPlayer.getTicksSinceSongStarted();
+        return (int) Math.min(1000L, ticks * 1000L / length);
+    }
+
+    public int getSongElapsedSeconds() {
+        return (int) (this.songPlayer.getTicksSinceSongStarted() / 20L);
+    }
+
+    public int getSongLengthSeconds() {
+        return DiscLengthDatabase.lengthTicks(this.activeDisc()) / 20;
+    }
+
+    private ItemStack activeDisc() {
+        return this.activeSlot >= 0 && this.activeSlot < SLOT_COUNT
+                ? this.items.get(this.activeSlot)
+                : ItemStack.EMPTY;
     }
 
     public int getFirstEmptySlot() {
@@ -132,6 +161,14 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         }
 
         int next = this.findNextNonEmpty(this.activeSlot);
+        JukeboxSong finished = this.songPlayer.getSong();
+        BetterJukebox.LOGGER.info(
+                "Rack at {} ended song (played {} ticks, declared {} ticks), active slot {}, next slot {}",
+                this.getBlockPos(),
+                this.songPlayer.getTicksSinceSongStarted(),
+                finished == null ? -1 : finished.lengthInTicks(),
+                this.activeSlot,
+                next);
         if (next >= 0) {
             this.playSlot(next);
         } else if (!this.items.get(this.activeSlot).isEmpty()) {
@@ -233,9 +270,8 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             }
 
             this.audience.sync(level, this.getBlockPos(), this.songPlayer);
-            JukeboxSong song = this.songPlayer.getSong();
             long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (JukeboxUtil.atSongEnd(song, ticks)) {
+            if (JukeboxUtil.atSongEnd(this.items.get(this.activeSlot), ticks)) {
                 this.advanceAfterFinish();
             } else {
                 this.songPlayer.tick(level, state);

@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.JukeboxSongPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -150,9 +149,8 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
 
         if (this.songPlayer.isPlaying()) {
             this.audience.sync(level, this.getBlockPos(), this.songPlayer);
-            JukeboxSong song = this.songPlayer.getSong();
             long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (this.looping && JukeboxUtil.atSongEnd(song, ticks)) {
+            if (this.looping && JukeboxUtil.atSongEnd(this.item, ticks)) {
                 // Restart at the declared song length instead of waiting for vanilla's 20-tick end padding.
                 JukeboxUtil.song(this.item).ifPresent(holder -> {
                     this.songPlayer.play(level, holder);

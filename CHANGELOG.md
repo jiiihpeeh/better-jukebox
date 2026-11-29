@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5
+
+- Added a song progress bar with elapsed/total time to the Jukebox with a Rack GUI.
+- Added `config/better_jukebox/disc_lengths.json`, written when the server starts. It lists every registered jukebox song with its declared length, tick count, comparator output, sound event and matching disc items.
+- Rack and looping jukeboxes now switch on the timings in that file, so `length_seconds` can be edited to shorten a track; values longer than the song's own declared length are clamped.
+- Adjacent jukeboxes no longer pause each other through their own comparator signal.
+- Added a rack advance log line (song length and slot transition) to diagnose playlist switching.
+
 ## 0.10.4
 
 - Added per-player audio re-sync when a player enters hearing range or the jukebox chunk reloads.

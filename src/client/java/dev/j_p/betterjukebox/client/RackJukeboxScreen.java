@@ -28,6 +28,22 @@ public final class RackJukeboxScreen extends AbstractContainerScreen<RackJukebox
         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, xo, yo + ROWS * 18 + 17, 0.0F, 126.0F,
                 this.imageWidth, 96, 256, 256);
 
+        int progress = this.menu.getProgress();
+        if (this.menu.isPlaying() || progress > 0) {
+            int barX = xo + 7;
+            int barY = yo + 14;
+            int barWidth = this.imageWidth - 14;
+
+            graphics.fill(barX, barY, barX + barWidth, barY + 3, 0x80000000);
+            if (progress > 0) {
+                int filled = Math.max(1, barWidth * progress / 1000);
+                graphics.fill(barX, barY, barX + filled, barY + 3, 0xFFFFD700);
+            }
+
+            String time = formatTime(this.menu.getElapsedSeconds()) + " / " + formatTime(this.menu.getLengthSeconds());
+            graphics.text(this.font, time, barX + barWidth - this.font.width(time), yo + 5, 0xFFE8D48A);
+        }
+
         int active = this.menu.getActiveSlot();
         if (active < 0 || active >= ROWS * 9) {
             return;
@@ -43,5 +59,10 @@ public final class RackJukeboxScreen extends AbstractContainerScreen<RackJukebox
         graphics.fill(slotX, slotY + 17, slotX + 18, slotY + 18, border);
         graphics.fill(slotX, slotY, slotX + 1, slotY + 18, border);
         graphics.fill(slotX + 17, slotY, slotX + 18, slotY + 18, border);
+    }
+
+    private static String formatTime(int seconds) {
+        int clamped = Math.max(0, seconds);
+        return String.format(java.util.Locale.ROOT, "%d:%02d", clamped / 60, clamped % 60);
     }
 }

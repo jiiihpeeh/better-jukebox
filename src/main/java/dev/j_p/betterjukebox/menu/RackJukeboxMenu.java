@@ -16,12 +16,16 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A six-row chest menu with three extra data slots for the active disc and playback state.
+ * A six-row chest menu with six extra data slots for the active disc, playback state and song progress.
  */
 public class RackJukeboxMenu extends ChestMenu {
     public static final int DATA_ACTIVE_SLOT = 0;
     public static final int DATA_PLAYING = 1;
     public static final int DATA_DISC_COUNT = 2;
+    public static final int DATA_PROGRESS = 3;
+    public static final int DATA_ELAPSED_SECONDS = 4;
+    public static final int DATA_LENGTH_SECONDS = 5;
+    public static final int DATA_COUNT = 6;
 
     private final ContainerData data;
 
@@ -43,6 +47,9 @@ public class RackJukeboxMenu extends ChestMenu {
                     case DATA_ACTIVE_SLOT -> jukebox.getActiveSlot();
                     case DATA_PLAYING -> jukebox.getSongPlayer().isPlaying() ? 1 : 0;
                     case DATA_DISC_COUNT -> jukebox.getDiscCount();
+                    case DATA_PROGRESS -> jukebox.getSongProgressPermille();
+                    case DATA_ELAPSED_SECONDS -> jukebox.getSongElapsedSeconds();
+                    case DATA_LENGTH_SECONDS -> jukebox.getSongLengthSeconds();
                     default -> 0;
                 };
             }
@@ -53,13 +60,13 @@ public class RackJukeboxMenu extends ChestMenu {
 
             @Override
             public int getCount() {
-                return 3;
+                return DATA_COUNT;
             }
         });
     }
 
     public static RackJukeboxMenu client(int syncId, Inventory inventory) {
-        SimpleContainerData data = new SimpleContainerData(3);
+        SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
         data.set(DATA_ACTIVE_SLOT, -1);
         return new RackJukeboxMenu(syncId, inventory, data);
     }
@@ -74,6 +81,18 @@ public class RackJukeboxMenu extends ChestMenu {
 
     public int getDiscCount() {
         return this.data.get(DATA_DISC_COUNT);
+    }
+
+    public int getProgress() {
+        return this.data.get(DATA_PROGRESS);
+    }
+
+    public int getElapsedSeconds() {
+        return this.data.get(DATA_ELAPSED_SECONDS);
+    }
+
+    public int getLengthSeconds() {
+        return this.data.get(DATA_LENGTH_SECONDS);
     }
 
     public static final class Provider implements ExtendedMenuProvider<BlockPos> {
