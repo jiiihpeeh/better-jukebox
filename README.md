@@ -69,6 +69,8 @@ python3 tools/audition_disc.py --song minecraft:pigstep
 - The default window is the 20 seconds before the switch and stops at the switch.
 - `--full` plays past the switch to the end of the file, so you can hear any trailing silence.
 - `--effective <seconds>` tests a value reported by the server, e.g. `--effective 149.0`.
+- `--levels` prints a 1-second RMS dB table around the switch; `--at <seconds>` plays around a time you picked by ear and reports its level.
+- `--at <seconds> --save` writes that time into the local timing file. On a server, edit its `config/better_jukebox/disc_lengths.json` too.
 
 ## Wood types
 
