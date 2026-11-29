@@ -1,5 +1,6 @@
 package dev.j_p.betterjukebox;
 
+import dev.j_p.betterjukebox.command.JukeboxCommand;
 import dev.j_p.betterjukebox.registry.ModBlockEntities;
 import dev.j_p.betterjukebox.registry.ModBlocks;
 import dev.j_p.betterjukebox.registry.ModCreativeTab;
@@ -27,6 +28,7 @@ public final class BetterJukebox implements ModInitializer {
         ModMenus.register();
         ModCreativeTab.register();
         DiscLengthDatabase.register();
+        JukeboxCommand.register();
         LOGGER.info("Better Jukeboxes loaded with {} jukebox variants.", ModBlocks.ALL.size());
     }
 }

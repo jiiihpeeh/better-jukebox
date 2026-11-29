@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.8
+
+- Added `/betterjukebox lengths` (permission level 2) to print each disc's effective and declared timing on the server.
+- The rack switch log now includes the effective length.
+
 ## 0.10.7
 
 - Ship measured vanilla disc lengths as built-in defaults, so new installs trim trailing silence without running the tool.

@@ -56,6 +56,13 @@ public final class DiscLengthDatabase {
     }
 
     /**
+     * Effective length in ticks for a song id, falling back to the song's declared length.
+     */
+    public static int lengthTicks(Identifier songId, int declaredTicks) {
+        return lengths.getOrDefault(songId, declaredTicks);
+    }
+
+    /**
      * Effective song length in ticks: the value from the timings file, or the song's own
      * declared length when the file has no usable entry.
      */
@@ -67,7 +74,7 @@ public final class DiscLengthDatabase {
 
         int declared = holder.get().value().lengthInTicks();
         return holder.get().unwrapKey()
-                .map(key -> lengths.getOrDefault(key.identifier(), declared))
+                .map(key -> lengthTicks(key.identifier(), declared))
                 .orElse(declared);
     }
 

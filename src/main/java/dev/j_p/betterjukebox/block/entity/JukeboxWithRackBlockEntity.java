@@ -163,9 +163,10 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         int next = this.findNextNonEmpty(this.activeSlot);
         JukeboxSong finished = this.songPlayer.getSong();
         BetterJukebox.LOGGER.info(
-                "Rack at {} ended song (played {} ticks, declared {} ticks), active slot {}, next slot {}",
+                "Rack at {} ended song (played {} ticks, effective {} ticks, declared {} ticks), active slot {}, next slot {}",
                 this.getBlockPos(),
                 this.songPlayer.getTicksSinceSongStarted(),
+                DiscLengthDatabase.lengthTicks(this.items.get(this.activeSlot)),
                 finished == null ? -1 : finished.lengthInTicks(),
                 this.activeSlot,
                 next);

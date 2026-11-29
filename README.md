@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3c8527?style=flat-square)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-dbb69c?style=flat-square)](https://fabricmc.net/)
-[![Version](https://img.shields.io/badge/Version-0.10.7-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-0.10.8-blue?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE)
 
 Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that stores up to 54 discs and loops your playlist.
@@ -56,6 +56,8 @@ python3 tools/generate_disc_lengths.py \
 ```
 
 The tool needs `ffmpeg` and `ffprobe`. It scans the vanilla asset index, mods, resource packs and downloaded server packs, trims trailing digital silence, and updates `disc_lengths.json`.
+
+Server admins can run `/betterjukebox lengths` (permission level 2) to print the effective and declared length of every disc on the server.
 
 ## Wood types
 
@@ -118,7 +120,7 @@ C J C
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API 0.166.2+26.3** (or a compatible 26.3 build).
 3. Use **Java 25**.
-4. Drop `better-jukebox-0.10.7.jar` into your `mods` folder.
+4. Drop `better-jukebox-0.10.8.jar` into your `mods` folder.
 
 ## Compatibility
 
@@ -159,4 +161,4 @@ You may share and adapt the project for non-commercial purposes with attribution
 
 ## Status
 
-Version **0.10.7** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
+Version **0.10.8** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
