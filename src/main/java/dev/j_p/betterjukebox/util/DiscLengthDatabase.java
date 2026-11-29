@@ -84,18 +84,25 @@ public final class DiscLengthDatabase {
                     Identifier songId = entry.key().identifier();
 
                     float declared = song.lengthInSeconds();
+                    int declaredTicks = Math.max(1, Mth.ceil(declared * 20.0F));
                     float seconds = saved.getOrDefault(songId, declared);
                     if (seconds <= 0.0F) {
                         seconds = declared;
                     }
-                    if (seconds > declared) {
-                        BetterJukebox.LOGGER.warn(
-                                "Disc length for {} is {}s but the song stops at {}s; using {}s",
-                                songId, seconds, declared, declared);
-                        seconds = declared;
-                    }
 
                     int ticks = Math.max(1, Mth.ceil(seconds * 20.0F));
+                    // Vanilla stops the song at declared + 20 ticks. Switch one tick earlier
+                    // at the latest, so a measured length just over the declared value is not
+                    // cut short and the playlist still advances before vanilla stops it.
+                    int maxTicks = declaredTicks + 19;
+                    if (ticks > maxTicks) {
+                        BetterJukebox.LOGGER.warn(
+                                "Disc length for {} is {}s but playback stops at {}s; using {}s",
+                                songId, seconds, maxTicks / 20.0F, maxTicks / 20.0F);
+                        ticks = maxTicks;
+                    }
+
+                    seconds = ticks / 20.0F;
                     effective.put(songId, ticks);
 
                     JsonObject json = new JsonObject();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.6
+
+- Disc timing clamp now allows up to the last tick before vanilla stops a song, so measured lengths just over the declared value are not cut short.
+- Added `tools/generate_disc_lengths.py`, which uses ffmpeg to measure the last audible sample of each disc and remove trailing silence from the timing file.
+
 ## 0.10.5
 
 - Added a song progress bar with elapsed/total time to the Jukebox with a Rack GUI.
