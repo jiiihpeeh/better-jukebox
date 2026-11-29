@@ -20,6 +20,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -73,6 +76,7 @@ public final class DiscLengthDatabase {
                 .resolve(BetterJukebox.MOD_ID)
                 .resolve("disc_lengths.json");
         Map<Identifier, Float> saved = readSaved(path);
+        Map<Identifier, Float> measured = readBundled();
         Map<Identifier, List<String>> itemsBySong = itemsBySong();
 
         Map<Identifier, Integer> effective = new HashMap<>();
@@ -85,7 +89,14 @@ public final class DiscLengthDatabase {
 
                     float declared = song.lengthInSeconds();
                     int declaredTicks = Math.max(1, Mth.ceil(declared * 20.0F));
-                    float seconds = saved.getOrDefault(songId, declared);
+                    float builtIn = measured.getOrDefault(songId, declared);
+                    Float edited = saved.get(songId);
+                    // A saved value that differs from the declared length is a real edit
+                    // (or a previous measurement). Values equal to the declared length are
+                    // old generated defaults, so upgrade them to the built-in measurements.
+                    float seconds = edited != null && Math.abs(edited - declared) > 0.01F
+                            ? edited
+                            : builtIn;
                     if (seconds <= 0.0F) {
                         seconds = declared;
                     }
@@ -128,6 +139,32 @@ public final class DiscLengthDatabase {
             BetterJukebox.LOGGER.info("Loaded {} jukebox song timings from {}", root.size(), path);
         } catch (IOException exception) {
             BetterJukebox.LOGGER.warn("Could not write jukebox song timings to {}", path, exception);
+        }
+    }
+
+    private static Map<Identifier, Float> readBundled() {
+        try (InputStream stream = DiscLengthDatabase.class.getResourceAsStream("/assets/better_jukebox/measured_lengths.json")) {
+            if (stream == null) {
+                return Map.of();
+            }
+
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            Map<Identifier, Float> result = new HashMap<>();
+            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+                Identifier songId = Identifier.tryParse(entry.getKey());
+                if (songId == null || !entry.getValue().isJsonPrimitive()) {
+                    continue;
+                }
+
+                float seconds = entry.getValue().getAsFloat();
+                if (seconds > 0.0F) {
+                    result.put(songId, seconds);
+                }
+            }
+            return result;
+        } catch (Exception exception) {
+            BetterJukebox.LOGGER.warn("Could not read the built-in measured disc lengths", exception);
+            return Map.of();
         }
     }
 

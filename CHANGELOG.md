@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.7
+
+- Ship measured vanilla disc lengths as built-in defaults, so new installs trim trailing silence without running the tool.
+- Existing timing files with edited values are kept; generated files that still contain the declared lengths are upgraded to the measured defaults.
+- `tools/generate_disc_lengths.py` can now write the built-in defaults with `--bundled`.
+
 ## 0.10.6
 
 - Disc timing clamp now allows up to the last tick before vanilla stops a song, so measured lengths just over the declared value are not cut short.

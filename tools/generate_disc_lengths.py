@@ -309,6 +309,8 @@ def main() -> int:
     parser.add_argument("--no-trim", action="store_true", help="use the full OGG duration instead of trimming trailing silence")
     parser.add_argument("--silence-db", default="-60dB", help="silence threshold for trailing-silence detection (default: -60dB)")
     parser.add_argument("--silence-seconds", type=float, default=0.3, help="minimum trailing silence to trim (default: 0.3)")
+    parser.add_argument("--bundled", help="also write a flat song -> seconds map for bundling in the mod")
+    parser.add_argument("--exclude", action="append", default=[], help="song id to leave out of --bundled (repeatable)")
     parser.add_argument("--dry-run", action="store_true", help="print measurements without writing the timing file")
     args = parser.parse_args()
 
@@ -328,17 +330,18 @@ def main() -> int:
     measured = 0
     unresolved = 0
     trimmed_total = 0.0
+    measured_ids: list[str] = []
 
-    print(f"{'song':32s} {'declared':>9s} {'measured':>9s} {'silence':>8s}")
+    print(f"{'song':32s} {'previous':>9s} {'measured':>9s} {'silence':>8s}")
     for song_id, entry in sorted(database.items()):
-        declared = float(entry.get("length_seconds", 0.0))
+        previous = float(entry.get("length_seconds", 0.0))
         event = entry.get("sound_event", "")
         sound = find_sound_entry(packs, event) if event else None
         target = resolve_ogg(packs, sound) if sound is not None else None
 
         if target is None:
             unresolved += 1
-            print(f"{song_id:32s} {declared:9.3f} {'unresolved':>9s}")
+            print(f"{song_id:32s} {previous:9.3f} {'unresolved':>9s}")
             continue
 
         pack, path = target
@@ -346,15 +349,16 @@ def main() -> int:
             seconds = measure(pack, path, not args.no_trim, args.silence_db, args.silence_seconds)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             unresolved += 1
-            print(f"{song_id:32s} {declared:9.3f} {'error':>9s}  {error}")
+            print(f"{song_id:32s} {previous:9.3f} {'error':>9s}  {error}")
             continue
 
         seconds = max(0.05, round(seconds, 3))
         entry["length_seconds"] = seconds
         entry["length_ticks"] = max(1, math.ceil(seconds * 20.0))
         measured += 1
-        trimmed_total += max(0.0, declared - seconds)
-        print(f"{song_id:32s} {declared:9.3f} {seconds:9.3f} {declared - seconds:8.3f}")
+        measured_ids.append(song_id)
+        trimmed_total += max(0.0, previous - seconds)
+        print(f"{song_id:32s} {previous:9.3f} {seconds:9.3f} {previous - seconds:8.3f}")
 
     print(f"\nmeasured {measured} songs, {unresolved} unresolved, {trimmed_total:.2f}s of trailing silence removed")
 
@@ -364,6 +368,17 @@ def main() -> int:
 
     db_path.write_text(json.dumps(database, indent=2) + "\n")
     print(f"updated {db_path}")
+
+    if args.bundled:
+        bundled = {
+            song_id: database[song_id]["length_seconds"]
+            for song_id in sorted(measured_ids)
+            if song_id not in args.exclude
+        }
+        bundled_path = Path(args.bundled).expanduser()
+        bundled_path.parent.mkdir(parents=True, exist_ok=True)
+        bundled_path.write_text(json.dumps(bundled, indent=2) + "\n")
+        print(f"wrote {len(bundled)} built-in defaults to {bundled_path}")
     print("Restart the world so the mod reloads the timings.")
     return 0
 
