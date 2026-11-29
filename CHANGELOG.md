@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.13
+
+- Added 200 ms to the `tears` and `wait` cutoffs (168.2s and 229.93s).
+
 ## 0.10.12
 
 - Ear-tuned cutoff for `ward`: 245.81s.
