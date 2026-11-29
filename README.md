@@ -59,6 +59,16 @@ The tool needs `ffmpeg` and `ffprobe`. It scans the vanilla asset index, mods, r
 
 Server admins can run `/betterjukebox lengths` (permission level 2) to print the effective and declared length of every disc on the server.
 
+To hear the switch point with mpv/ffplay/vlc:
+
+```bash
+python3 tools/audition_disc.py --song minecraft:pigstep
+```
+
+- The default window is the 20 seconds before the switch and stops at the switch.
+- `--full` plays past the switch to the end of the file, so you can hear any trailing silence.
+- `--effective <seconds>` tests a value reported by the server, e.g. `--effective 149.0`.
+
 ## Wood types
 
 Oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, **poplar**, bamboo, crimson, and warped.
