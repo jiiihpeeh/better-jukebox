@@ -118,8 +118,6 @@ def player_command(player: str, file: Path, start: float, end: float) -> list[st
     return [
         player,
         "--play-and-exit",
-        "--intf",
-        "dummy",
         f"--start-time={start:.3f}",
         f"--stop-time={end:.3f}",
         str(file),
