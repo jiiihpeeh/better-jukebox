@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.14
+
+- Rack and looping jukeboxes now switch on wall-clock time, so a server running below 20 TPS no longer delays the track change behind the audio.
+- The rack progress bar uses wall-clock elapsed time.
+- On load, the wall-clock start is derived from the saved tick count.
+
 ## 0.10.13
 
 - Added 200 ms to the `tears` and `wait` cutoffs (168.2s and 229.93s).

@@ -2,12 +2,15 @@ package dev.j_p.betterjukebox.block.entity;
 
 import dev.j_p.betterjukebox.block.SingleJukeboxBlock;
 import dev.j_p.betterjukebox.registry.ModBlockEntities;
+import dev.j_p.betterjukebox.util.DiscLengthDatabase;
 import dev.j_p.betterjukebox.util.JukeboxAudience;
 import dev.j_p.betterjukebox.util.JukeboxUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.JukeboxSongPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,6 +29,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
     private final JukeboxSongPlayer songPlayer;
     private final JukeboxAudience audience = new JukeboxAudience();
     private final boolean looping;
+    private long songStartedAtMillis;
     private boolean redstonePaused;
     private boolean lastButtonPressed;
     private boolean removed;
@@ -38,6 +42,11 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
 
     public JukeboxSongPlayer getSongPlayer() {
         return this.songPlayer;
+    }
+
+    private void playSong(Level level, Holder<JukeboxSong> holder) {
+        this.songPlayer.play(level, holder);
+        this.songStartedAtMillis = System.currentTimeMillis();
     }
 
     public void onSongChanged() {
@@ -60,17 +69,19 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             if (this.looping && JukeboxUtil.isPausedByRedstone(this.level, this.getBlockPos())) {
                 if (this.songPlayer.isPlaying()) {
                     this.songPlayer.stop(this.level, this.getBlockState());
+                    this.songStartedAtMillis = 0L;
                 }
                 this.audience.clear();
                 this.redstonePaused = true;
             } else {
                 JukeboxUtil.song(this.item).ifPresentOrElse(
                         holder -> {
-                            this.songPlayer.play(this.level, holder);
+                            this.playSong(this.level, holder);
                             this.audience.mark(this.level, this.getBlockPos());
                         },
                         () -> {
                             this.songPlayer.stop(this.level, this.getBlockState());
+                            this.songStartedAtMillis = 0L;
                             this.audience.clear();
                         }
                 );
@@ -94,6 +105,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
         this.audience.clear();
         this.updateHasRecord(false);
         this.songPlayer.stop(this.level, this.getBlockState());
+        this.songStartedAtMillis = 0L;
         JukeboxUtil.popOut(this.level, this.getBlockPos(), popped);
         this.setChanged();
     }
@@ -112,7 +124,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             if (buttonPressed && !this.lastButtonPressed) {
                 JukeboxUtil.song(this.item).ifPresent(holder -> {
                     this.redstonePaused = false;
-                    this.songPlayer.play(level, holder);
+                    this.playSong(level, holder);
                     this.audience.mark(level, this.getBlockPos());
                 });
             }
@@ -121,6 +133,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             if (JukeboxUtil.isPausedByRedstone(level, this.getBlockPos())) {
                 if (this.songPlayer.isPlaying()) {
                     this.songPlayer.stop(level, state);
+                    this.songStartedAtMillis = 0L;
                 }
                 this.audience.clear();
                 this.redstonePaused = true;
@@ -132,7 +145,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.redstonePaused = false;
             if (!this.item.isEmpty()) {
                 JukeboxUtil.song(this.item).ifPresent(holder -> {
-                    this.songPlayer.play(level, holder);
+                    this.playSong(level, holder);
                     this.audience.mark(level, this.getBlockPos());
                 });
             }
@@ -143,17 +156,22 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.audience.clear();
             if (this.songPlayer.isPlaying()) {
                 this.songPlayer.stop(level, state);
+                this.songStartedAtMillis = 0L;
             }
             return;
         }
 
         if (this.songPlayer.isPlaying()) {
             this.audience.sync(level, this.getBlockPos(), this.songPlayer);
-            long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (this.looping && JukeboxUtil.atSongEnd(this.item, ticks)) {
+            int effectiveTicks = DiscLengthDatabase.lengthTicks(this.item);
+            long effectiveMillis = effectiveTicks * 50L;
+            long elapsedMillis = this.songStartedAtMillis > 0L
+                    ? System.currentTimeMillis() - this.songStartedAtMillis
+                    : this.songPlayer.getTicksSinceSongStarted() * 50L;
+            if (this.looping && effectiveMillis > 0L && elapsedMillis >= effectiveMillis) {
                 // Restart at the declared song length instead of waiting for vanilla's 20-tick end padding.
                 JukeboxUtil.song(this.item).ifPresent(holder -> {
-                    this.songPlayer.play(level, holder);
+                    this.playSong(level, holder);
                     this.audience.mark(level, this.getBlockPos());
                 });
             } else {
@@ -161,7 +179,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             }
         } else if (this.looping) {
             JukeboxUtil.song(this.item).ifPresent(holder -> {
-                this.songPlayer.play(level, holder);
+                this.playSong(level, holder);
                 this.audience.mark(level, this.getBlockPos());
             });
         }
@@ -179,8 +197,10 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.item = ItemStack.EMPTY;
         }
         input.getLong(TICKS_SINCE_SONG_STARTED_TAG_ID).ifPresent(ticks ->
-                JukeboxUtil.song(this.item).ifPresent(holder ->
-                        this.songPlayer.setSongWithoutPlaying(holder, ticks)));
+                JukeboxUtil.song(this.item).ifPresent(holder -> {
+                    this.songPlayer.setSongWithoutPlaying(holder, ticks);
+                    this.songStartedAtMillis = System.currentTimeMillis() - ticks * 50L;
+                }));
         this.updateHasRecord(!this.item.isEmpty());
     }
 
@@ -201,6 +221,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
         this.audience.clear();
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
+            this.songStartedAtMillis = 0L;
         }
         super.setRemoved();
     }
@@ -211,6 +232,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.removed = true;
             this.audience.clear();
             this.songPlayer.stop(this.level, state);
+            this.songStartedAtMillis = 0L;
             super.preRemoveSideEffects(pos, state);
             this.item = ItemStack.EMPTY;
         }
@@ -256,6 +278,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.audience.clear();
             if (this.level != null) {
                 this.songPlayer.stop(this.level, this.getBlockState());
+                this.songStartedAtMillis = 0L;
             }
             this.updateHasRecord(false);
         }
@@ -303,6 +326,7 @@ public class SingleJukeboxBlockEntity extends BlockEntity implements Container {
             this.audience.clear();
             if (this.level != null) {
                 this.songPlayer.stop(this.level, this.getBlockState());
+                this.songStartedAtMillis = 0L;
             }
             this.updateHasRecord(false);
             this.setChanged();

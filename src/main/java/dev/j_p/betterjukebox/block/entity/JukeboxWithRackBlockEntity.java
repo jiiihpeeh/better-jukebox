@@ -39,6 +39,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     private final JukeboxSongPlayer songPlayer;
     private final JukeboxAudience audience = new JukeboxAudience();
     private int activeSlot = -1;
+    private long songStartedAtMillis;
     private boolean redstonePaused;
     private boolean lastButtonPressed;
     private boolean removed;
@@ -70,7 +71,8 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
     }
 
     /**
-     * Progress through the current song in permille, based on the effective timing.
+     * Progress through the current song in permille, based on wall-clock time so a
+     * lagging server does not fall behind the audio.
      */
     public int getSongProgressPermille() {
         int length = DiscLengthDatabase.lengthTicks(this.activeDisc());
@@ -78,12 +80,22 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             return 0;
         }
 
-        long ticks = this.songPlayer.getTicksSinceSongStarted();
-        return (int) Math.min(1000L, ticks * 1000L / length);
+        long elapsed = this.songElapsedMillis();
+        return (int) Math.min(1000L, elapsed * 1000L / (length * 50L));
     }
 
     public int getSongElapsedSeconds() {
-        return (int) (this.songPlayer.getTicksSinceSongStarted() / 20L);
+        return (int) (this.songElapsedMillis() / 1000L);
+    }
+
+    private long songElapsedMillis() {
+        if (!this.songPlayer.isPlaying()) {
+            return 0L;
+        }
+        if (this.songStartedAtMillis > 0L) {
+            return Math.max(0L, System.currentTimeMillis() - this.songStartedAtMillis);
+        }
+        return this.songPlayer.getTicksSinceSongStarted() * 50L;
     }
 
     public int getSongLengthSeconds() {
@@ -202,6 +214,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             this.audience.clear();
             this.activeSlot = slot;
             this.redstonePaused = true;
+            this.songStartedAtMillis = 0L;
             this.updateBlockState();
             return;
         }
@@ -209,6 +222,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         JukeboxUtil.song(this.items.get(slot)).ifPresentOrElse(holder -> {
             this.activeSlot = slot;
             this.songPlayer.play(this.level, holder);
+            this.songStartedAtMillis = System.currentTimeMillis();
             this.audience.mark(this.level, this.getBlockPos());
             this.updateBlockState();
         }, this::stopPlayback);
@@ -218,6 +232,7 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         boolean wasActive = this.activeSlot >= 0 || this.songPlayer.isPlaying();
         this.activeSlot = -1;
         this.redstonePaused = false;
+        this.songStartedAtMillis = 0L;
         this.audience.clear();
         if (this.level != null) {
             this.songPlayer.stop(this.level, this.getBlockState());
@@ -271,8 +286,12 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
             }
 
             this.audience.sync(level, this.getBlockPos(), this.songPlayer);
-            long ticks = this.songPlayer.getTicksSinceSongStarted();
-            if (JukeboxUtil.atSongEnd(this.items.get(this.activeSlot), ticks)) {
+            int effectiveTicks = DiscLengthDatabase.lengthTicks(this.items.get(this.activeSlot));
+            long effectiveMillis = effectiveTicks * 50L;
+            long elapsedMillis = this.songStartedAtMillis > 0L
+                    ? System.currentTimeMillis() - this.songStartedAtMillis
+                    : this.songPlayer.getTicksSinceSongStarted() * 50L;
+            if (effectiveMillis > 0L && elapsedMillis >= effectiveMillis) {
                 this.advanceAfterFinish();
             } else {
                 this.songPlayer.tick(level, state);
@@ -316,8 +335,10 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         if (this.activeSlot >= 0) {
             int active = this.activeSlot;
             input.getLong(TICKS_SINCE_SONG_STARTED_TAG_ID).ifPresent(ticks ->
-                    JukeboxUtil.song(this.items.get(active)).ifPresent(holder ->
-                            this.songPlayer.setSongWithoutPlaying(holder, ticks)));
+                    JukeboxUtil.song(this.items.get(active)).ifPresent(holder -> {
+                        this.songPlayer.setSongWithoutPlaying(holder, ticks);
+                        this.songStartedAtMillis = System.currentTimeMillis() - ticks * 50L;
+                    }));
         }
         this.updateBlockState();
     }
