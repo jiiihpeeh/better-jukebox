@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.10
+
+- Ear-tuned cutoffs: `tears` 168.0s, `pigstep` 139.44s, `far` 167.33s.
+- Other discs keep the -45 dB measured cutoffs.
+
 ## 0.10.9
 
 - Measured defaults now use a -45 dB cutoff, trimming long near-silent fades (for example `far` 4.3s and `pigstep` 2.8s earlier than before).
