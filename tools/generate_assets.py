@@ -39,6 +39,9 @@ FAMILIES = [
     ("jukebox_with_rack", "jukebox_with_rack"),
 ]
 
+SIZE = 32
+SCALE = 2
+
 DARK = "#2b2118"
 PANEL = "#221a14"
 FRAME_HI = "#5a4a3a"
@@ -71,12 +74,161 @@ def write_png(path: Path, pixels: list[list[tuple[int, int, int, int]]]) -> None
 
 
 def blank(fill: tuple[int, int, int, int]) -> list[list[tuple[int, int, int, int]]]:
-    return [[fill for _ in range(16)] for _ in range(16)]
+    return [[fill for _ in range(SIZE)] for _ in range(SIZE)]
 
 
 def set_px(img, x, y, color):
-    if 0 <= x < 16 and 0 <= y < 16:
+    """Draw one logical 16-pixel-grid pixel as a SCALE x SCALE block."""
+    for dy in range(SCALE):
+        for dx in range(SCALE):
+            px = x * SCALE + dx
+            py = y * SCALE + dy
+            if 0 <= px < SIZE and 0 <= py < SIZE:
+                img[py][px] = color
+
+
+def put(img, x, y, color):
+    """Draw one native 32x32 pixel."""
+    if 0 <= x < SIZE and 0 <= y < SIZE:
         img[y][x] = color
+
+
+def circle_outline(img, cx, cy, radius, color):
+    steps = max(12, radius * 8)
+    import math
+    for step in range(steps):
+        angle = math.tau * step / steps
+        put(img, round(cx + math.cos(angle) * radius), round(cy + math.sin(angle) * radius), color)
+
+
+def bevel(img, dark: str, light: str) -> None:
+    dark_c = rgb(dark)
+    light_c = rgb(light)
+    for i in range(2, SIZE - 2):
+        put(img, i, 2, light_c)
+        put(img, 2, i, light_c)
+        put(img, i, SIZE - 3, dark_c)
+        put(img, SIZE - 3, i, dark_c)
+
+
+def wood_grain(img, dark: str, light: str, top: int = 4, bottom: int = 28) -> None:
+    dark_c = rgb(dark)
+    light_c = rgb(light)
+    for y in range(top, bottom):
+        for x in range(3, SIZE - 3):
+            value = (x * 7 + y * 11) % 29
+            if value == 0:
+                put(img, x, y, dark_c)
+            elif value == 5:
+                put(img, x, y, light_c)
+
+
+def detail_side(img, dark: str, light: str) -> None:
+    bevel(img, dark, light)
+    wood_grain(img, dark, light)
+
+    # Speaker grille on the left half.
+    frame = rgb("#8a7a5a")
+    frame_dark = rgb("#5a4a3a")
+    panel = rgb("#14100c")
+    for x in range(6, 15):
+        put(img, x, 13, frame)
+        put(img, x, 25, frame_dark)
+    for y in range(13, 26):
+        put(img, 6, y, frame)
+        put(img, 14, y, frame_dark)
+    for y in range(14, 25):
+        for x in range(7, 14):
+            put(img, x, y, panel)
+    for y in (16, 19, 22):
+        for x in range(8, 13):
+            put(img, x, y, frame)
+            put(img, x, y + 1, frame_dark)
+    for x, y in ((7, 14), (13, 14), (7, 24), (13, 24)):
+        put(img, x, y, frame)
+        put(img, x + 1, y, frame_dark)
+
+    # Corner rivets.
+    for x, y in ((4, 4), (SIZE - 5, 4), (4, SIZE - 5), (SIZE - 5, SIZE - 5)):
+        put(img, x, y, frame)
+        put(img, x + 1, y + 1, frame_dark)
+
+
+def detail_top(img, family: str, playing: bool, dark: str, light: str, frame: int = 0) -> None:
+    bevel(img, dark, light)
+    wood_grain(img, dark, light, 2, 6)
+    wood_grain(img, dark, light, 26, 30)
+
+    if family == "jukebox_with_rack":
+        # Rack icon grooves.
+        for y in (10, 16, 22):
+            for x in range(10, 22):
+                put(img, x, y, rgb(FRAME_HI) if x % 2 == 0 else rgb(DARK))
+        if playing:
+            put(img, 10 + frame * 3, 24, rgb("#e0b84a"))
+            put(img, 11 + frame * 3, 24, rgb("#f0d070"))
+        return
+
+    center = 16
+    disc = rgb(DISC)
+    groove = rgb("#3a3a3a")
+    hi = rgb(DISC_HI)
+    label = rgb("#e0b84a" if playing else "#8a8272")
+
+    circle_outline(img, center, center, 6, disc)
+    circle_outline(img, center, center, 5, groove)
+    circle_outline(img, center, center, 4, groove)
+    circle_outline(img, center, center, 2, label)
+    put(img, center - 1, center - 1, hi)
+    put(img, center + 1, center + 1, rgb("#66605a"))
+    put(img, center, center, rgb("#f8e8c0"))
+
+    if playing:
+        ring = ("#c9a04a", "#e0b84a", "#f0d070", "#e0b84a")[frame % 4]
+        circle_outline(img, center, center, 7, rgb(ring))
+        put(img, center + 4, center - 4, rgb("#f8e8c0"))
+        put(img, center - 4, center + 4, rgb("#a08030"))
+
+    # Tonearm.
+    arm = rgb("#b8b0a0")
+    arm_dark = rgb("#6a6258")
+    for step in range(10):
+        x = 25 - step
+        y = 7 + step // 2
+        put(img, x, y, arm if step % 3 else arm_dark)
+    for x, y in ((24, 6), (25, 6), (24, 7), (25, 7), (19, 12), (20, 12), (19, 13)):
+        put(img, x, y, arm)
+    put(img, 25, 6, rgb("#e8e0d0"))
+
+
+def detail_rack_side(img, disc_count: int) -> None:
+    rail = rgb("#8a7a5a")
+    rail_dark = rgb("#5a4a3a")
+    groove = rgb("#3a3a3a")
+
+    # Metal rails around the rack insert.
+    for y in range(6, 25):
+        put(img, 18, y, rail)
+        put(img, 27, y, rail_dark)
+    for x in range(18, 28):
+        put(img, x, 6, rail)
+        put(img, x, 24, rail_dark)
+
+    shelves = (8, 14, 20)
+    for index, shelf in enumerate(shelves):
+        for x in range(19, 27):
+            put(img, x, shelf, rail)
+            put(img, x, shelf + 1, rail_dark)
+        if disc_count > index:
+            for x in range(21, 25):
+                put(img, x, shelf - 2, rgb(DISC))
+                put(img, x, shelf - 1, groove)
+            put(img, 22, shelf - 2, rgb("#c9a04a"))
+            put(img, 23, shelf - 1, rgb(DISC_HI))
+
+    for x, y in ((19, 7), (26, 7), (19, 23), (26, 23)):
+        put(img, x, y, rail)
+        put(img, x + 1, y + 1, rail_dark)
 
 
 def rect(img, x0, y0, x1, y1, color):
@@ -120,6 +272,7 @@ def make_side(base: str, dark: str, light: str):
         set_px(img, i, 15, dark_c)
         set_px(img, 0, i, dark_c)
         set_px(img, 15, i, dark_c)
+    detail_side(img, dark, light)
     return img
 
 
@@ -180,10 +333,11 @@ def make_rack_side(base: str, dark: str, light: str, disc_count: int):
             set_px(img, 11, shelf_y + 1, rgb(DISC_HI))
             set_px(img, 12, shelf_y + 2, rgb(DISC_CENTER))
     rect(img, 9, 12, 14, 12, dark_c)
+    detail_rack_side(img, disc_count)
     return img
 
 
-def make_top(base: str, dark: str, light: str, family: str, playing: bool):
+def make_top(base: str, dark: str, light: str, family: str, playing: bool, frame: int = 0):
     img = blank(rgb(base))
     dark_c = rgb(dark)
     light_c = rgb(light)
@@ -216,6 +370,7 @@ def make_top(base: str, dark: str, light: str, family: str, playing: bool):
     # A few wood grain pixels on the outer frame.
     for x, y in [(2, 6), (13, 9), (6, 2), (9, 13)]:
         set_px(img, x, y, dark_c)
+    detail_top(img, family, playing, dark, light, frame)
     return img
 
 
@@ -238,12 +393,16 @@ def generate_textures() -> None:
             ident = block_id(wood, family)
             write_png(ASSETS / "textures/block" / f"{ident}_top.png",
                       make_top(base, dark, light, family, False))
-            write_png(ASSETS / "textures/block" / f"{ident}_top_playing.png",
-                      make_top(base, dark, light, family, True))
+            frames = [make_top(base, dark, light, family, True, frame) for frame in range(4)]
+            top_playing = ASSETS / "textures/block" / f"{ident}_top_playing.png"
+            write_png(top_playing, [row for frame in frames for row in frame])
+            write_json(top_playing.with_suffix(".png.mcmeta"), {
+                "animation": {"frametime": 3, "interpolate": True},
+            })
 
     # Mod icon: nearest-neighbour upscale of a playing looping jukebox top.
     src = make_top("#b8945f", "#6b4f2a", "#d7b77a", "looping_jukebox", True)
-    icon = [[src[y // 8][x // 8] for x in range(128)] for y in range(128)]
+    icon = [[src[y // 4][x // 4] for x in range(128)] for y in range(128)]
     write_png(ASSETS / "icon.png", icon)
 
 

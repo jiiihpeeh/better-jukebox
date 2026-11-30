@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3c8527?style=flat-square)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-dbb69c?style=flat-square)](https://fabricmc.net/)
-[![Version](https://img.shields.io/badge/Version-0.10.15-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-0.11.0-blue?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE)
 
 Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that stores up to 54 discs and loops your playlist.
@@ -19,6 +19,8 @@ Wood-variant jukeboxes, looping jukeboxes, and a **Jukebox with a Rack** that st
 - Playlists advance on the disc timings in `config/better_jukebox/disc_lengths.json`, so a track whose audio is shorter than its declared length can be shortened without editing a datapack.
 - Only playable music discs can be placed inside.
 - Visible wooden rack on the block model that fills as discs are stored.
+- 32x32 detailed textures: wood grain, bevels, rivets, speaker grille, tonearm and record grooves.
+- Animated record-top texture with a pulsing gold ring while a disc is inserted.
 - Lever/constant redstone support: a direct signal stops looping and racked jukeboxes; removing the signal resumes playback.
 - Buttons: pressing a button attached to a rack skips to the next disc; on a looping jukebox it restarts the current disc.
 - Redstone dust does not feed the jukebox's own signal back into it.
@@ -135,7 +137,7 @@ C J C
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API 0.166.2+26.3** (or a compatible 26.3 build).
 3. Use **Java 25**.
-4. Drop `better-jukebox-0.10.15.jar` into your `mods` folder.
+4. Drop `better-jukebox-0.11.0.jar` into your `mods` folder.
 
 ## Compatibility
 
@@ -176,4 +178,4 @@ You may share and adapt the project for non-commercial purposes with attribution
 
 ## Status
 
-Version **0.10.15** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.
+Version **0.11.0** focuses on the jukebox families. Wood-variant noteblocks and additional GUI transport controls are not included yet.

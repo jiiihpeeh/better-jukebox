@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- Regenerated all block textures at 32x32 with bevels, wood grain, rivets, a speaker grille, a tonearm and record grooves.
+- Rack textures now show metal rails, shelves and records in more detail.
+- The top texture while a record is inserted is a 4-frame animation with a pulsing gold ring.
+
 ## 0.10.15
 
 - Double-click an empty slot in the rack GUI to move the currently playing disc there, reordering the playlist without restarting the song.
