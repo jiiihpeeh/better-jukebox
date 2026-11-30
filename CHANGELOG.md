@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- Restore the rack double-click tooltip after the texture regeneration.
+
 ## 0.11.0
 
 - Regenerated all block textures at 32x32 with bevels, wood grain, rivets, a speaker grille, a tonearm and record grooves.
