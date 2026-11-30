@@ -1,12 +1,15 @@
 package dev.j_p.betterjukebox.client;
 
+import dev.j_p.betterjukebox.block.entity.JukeboxWithRackBlockEntity;
 import dev.j_p.betterjukebox.menu.RackJukeboxMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 
 public final class RackJukeboxScreen extends AbstractContainerScreen<RackJukeboxMenu> {
     private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -15,6 +18,20 @@ public final class RackJukeboxScreen extends AbstractContainerScreen<RackJukebox
     public RackJukeboxScreen(RackJukeboxMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 114 + ROWS * 18);
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (doubleClick && event.button() == 0 && this.hoveredSlot != null) {
+            Slot slot = this.hoveredSlot;
+            if (slot.index >= 0 && slot.index < JukeboxWithRackBlockEntity.SLOT_COUNT
+                    && slot.getItem().isEmpty()
+                    && this.menu.getCarried().isEmpty()) {
+                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 100 + slot.index);
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.15
+
+- Double-click an empty slot in the rack GUI to move the currently playing disc there, reordering the playlist without restarting the song.
+- Added a tooltip for the rack double-click shortcut.
+
 ## 0.10.14
 
 - Rack and looping jukeboxes now switch on wall-clock time, so a server running below 20 TPS no longer delays the track change behind the audio.

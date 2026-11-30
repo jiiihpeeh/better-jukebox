@@ -3,6 +3,7 @@
   "tooltip.better_jukebox.looping": "Repeats the current music disc",
   "tooltip.better_jukebox.rack": "Holds up to 54 music discs",
   "tooltip.better_jukebox.rack_open": "Use to open the rack; sneak-use to skip",
+  "tooltip.better_jukebox.rack_move": "Double-click an empty slot to move the playing disc",
   "tooltip.better_jukebox.redstone_stop": "A redstone signal stops playback",
   "tag.item.better_jukebox.jukeboxes": "Jukeboxes",
   "tag.block.better_jukebox.jukeboxes": "Jukeboxes",

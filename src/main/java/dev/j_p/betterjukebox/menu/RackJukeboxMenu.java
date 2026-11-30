@@ -28,6 +28,7 @@ public class RackJukeboxMenu extends ChestMenu {
     public static final int DATA_COUNT = 6;
 
     private final ContainerData data;
+    private final JukeboxWithRackBlockEntity jukebox;
 
     public RackJukeboxMenu(int syncId, Inventory inventory, ContainerData data) {
         this(syncId, inventory, new DiscOnlyContainer(), data);
@@ -36,7 +37,19 @@ public class RackJukeboxMenu extends ChestMenu {
     private RackJukeboxMenu(int syncId, Inventory inventory, net.minecraft.world.Container container, ContainerData data) {
         super(ModMenus.RACK_JUKEBOX, syncId, inventory, container, 6);
         this.data = data;
+        this.jukebox = container instanceof JukeboxWithRackBlockEntity rack ? rack : null;
         this.addDataSlots(data);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.jukebox != null && id >= 100 && id < 100 + JukeboxWithRackBlockEntity.SLOT_COUNT) {
+            if (this.jukebox.moveActiveDisc(id - 100)) {
+                this.broadcastChanges();
+                return true;
+            }
+        }
+        return false;
     }
 
     public static RackJukeboxMenu server(int syncId, Inventory inventory, JukeboxWithRackBlockEntity jukebox) {

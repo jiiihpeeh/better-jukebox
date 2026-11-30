@@ -29,6 +29,7 @@ public class JukeboxBlockItem extends BlockItem {
         } else if (block instanceof JukeboxWithRackBlock) {
             consumer.accept(Component.translatable("tooltip.better_jukebox.rack").withStyle(ChatFormatting.GRAY));
             consumer.accept(Component.translatable("tooltip.better_jukebox.rack_open").withStyle(ChatFormatting.DARK_GRAY));
+            consumer.accept(Component.translatable("tooltip.better_jukebox.rack_move").withStyle(ChatFormatting.DARK_GRAY));
             consumer.accept(Component.translatable("tooltip.better_jukebox.redstone_stop").withStyle(ChatFormatting.DARK_GRAY));
         }
     }

@@ -117,6 +117,31 @@ public class JukeboxWithRackBlockEntity extends BlockEntity implements WorldlyCo
         return -1;
     }
 
+    /**
+     * Move the currently playing disc to an empty slot, changing its place in the
+     * playlist without restarting the song.
+     */
+    public boolean moveActiveDisc(int targetSlot) {
+        if (this.activeSlot < 0 || this.activeSlot >= SLOT_COUNT
+                || targetSlot < 0 || targetSlot >= SLOT_COUNT
+                || targetSlot == this.activeSlot
+                || !this.items.get(targetSlot).isEmpty()) {
+            return false;
+        }
+
+        ItemStack active = this.items.get(this.activeSlot);
+        if (!JukeboxUtil.isPlayableDisc(active)) {
+            return false;
+        }
+
+        this.items.set(targetSlot, active);
+        this.items.set(this.activeSlot, ItemStack.EMPTY);
+        this.activeSlot = targetSlot;
+        this.updateBlockState();
+        this.setChanged();
+        return true;
+    }
+
     public int getDiscCount() {
         int count = 0;
         for (ItemStack stack : this.items) {
